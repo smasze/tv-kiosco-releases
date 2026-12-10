@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Sonda Maia TV</title>
+<body style="background:#111;color:#eee;font:16px sans-serif;padding:24px">
+<h1 style="font-size:20px">Sonda de compatibilidad</h1>
+<pre id="salida">midiendo...</pre>
+<script>
+  const pruebas = {
+    "opcional (?. )": () => eval("({})?.a") === undefined,
+    "async/await": () => { eval("(async()=>{})"); return true; },
+    "fetch": () => typeof fetch === "function",
+    "Promise": () => typeof Promise === "function",
+    "matchMedia": () => typeof matchMedia === "function",
+  };
+  const lineas = [navigator.userAgent, ""];
+  for (const [nombre, prueba] of Object.entries(pruebas)) {
+    let ok = false;
+    try { ok = prueba(); } catch (e) { ok = false; }
+    lineas.push((ok ? "OK   " : "FALLA ") + nombre);
+  }
+  document.getElementById("salida").textContent = lineas.join("\n");
+</script>

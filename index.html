@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Maia TV</title>
+  <style>
+    /* Tokens Material 3, esquema oscuro (roles de color, forma y tipografía).
+       Web es "limited" en MD3: se usan tokens en CSS, no @material/web. */
+    :root {
+      --md-sys-color-surface: #141218;
+      --md-sys-color-surface-container-lowest: #0F0D13;
+      --md-sys-color-surface-container-low: #1D1B20;
+      --md-sys-color-surface-container: #211F26;
+      --md-sys-color-surface-container-high: #2B2930;
+      --md-sys-color-on-surface: #E6E0E9;
+      --md-sys-color-on-surface-variant: #CAC4D0;
+      --md-sys-color-primary: #D0BCFF;
+      --md-sys-color-on-primary: #381E72;
+      --md-sys-color-primary-container: #4F378B;
+      --md-sys-color-on-primary-container: #EADDFF;
+      --md-sys-color-outline: #938F99;
+      --md-sys-color-outline-variant: #49454F;
+
+      --md-sys-shape-corner-small: 8px;
+      --md-sys-shape-corner-medium: 12px;
+      --md-sys-shape-corner-large: 16px;
+      --md-sys-shape-corner-extra-large: 28px;
+      --md-sys-shape-corner-full: 9999px;
+
+      --md-sys-motion-easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
+      --md-sys-motion-duration-short4: 200ms;
+      --md-sys-motion-duration-medium2: 300ms;
+
+      --estado-hover: 8%;
+      --estado-foco: 12%;
+    }
+
+    /* Escala única: 16px en el celular, 28px en TV. Todo lo demás en rem. */
+    html { font-size: clamp(15px, 1.1vw + 12px, 28px); }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--md-sys-color-surface);
+      color: var(--md-sys-color-on-surface);
+      overflow: hidden;
+      cursor: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: Roboto, system-ui, sans-serif;
+      font-size: 0.875rem;
+      line-height: 1.4;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    #titulo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: clamp(10px, 1.6vw, 20px) clamp(14px, 3vw, 48px) 0;
+      font-size: 1.375rem;
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+
+    #grilla {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(12px, 1.4vw, 24px);
+      padding: clamp(10px, 1.6vw, 20px) clamp(14px, 3vw, 48px) clamp(20px, 3vw, 48px);
+      overflow-y: auto;
+    }
+
+    #grilla h2 {
+      margin: 0 0 0.5rem;
+      font-size: 1.125rem;
+      font-weight: 500;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+
+    .carrusel {
+      display: flex;
+      gap: clamp(8px, 1vw, 20px);
+      overflow-x: auto;
+      padding: 4px 4px 10px;
+      scrollbar-width: none;
+    }
+
+    .tarjeta {
+      flex: 0 0 min(320px, 78vw);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding: 0.625rem;
+      background: var(--md-sys-color-surface-container-low);
+      border-radius: var(--md-sys-shape-corner-medium);
+      transition: background var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized);
+    }
+
+    .tarjeta .marco {
+      position: relative;
+      border-radius: var(--md-sys-shape-corner-small);
+      overflow: hidden;
+      background: var(--md-sys-color-surface-container-high);
+    }
+
+    .tarjeta img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+
+    .tarjeta span {
+      font-size: 1rem;
+      font-weight: 500;
+      line-height: 1.25;
+      max-height: 2.5em;
+      overflow: hidden;
+    }
+
+    .barra {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .barra > div {
+      height: 100%;
+      background: var(--md-sys-color-primary);
+    }
+
+    .visto {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 1.4rem;
+      height: 1.4rem;
+      border-radius: var(--md-sys-shape-corner-full);
+      background: rgba(0, 0, 0, 0.75);
+      font-size: 0.9rem;
+      line-height: 1.4rem;
+      text-align: center;
+    }
+
+    .ya-visto { opacity: 0.55; }
+
+    .tarjeta-fuente {
+      flex: 0 0 min(220px, 46vw);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 0.5rem;
+      background: var(--md-sys-color-surface-container-low);
+      border-radius: var(--md-sys-shape-corner-medium);
+      text-align: center;
+      transition: background var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-emphasized);
+    }
+
+    .tarjeta-fuente .icono {
+      width: clamp(72px, 9vw, 120px);
+      height: clamp(72px, 9vw, 120px);
+      border-radius: var(--md-sys-shape-corner-full);
+      object-fit: cover;
+      background: var(--md-sys-color-surface-container-high);
+    }
+
+    .tarjeta-fuente span {
+      font-size: 0.875rem;
+      line-height: 1.25;
+      max-height: 2.5em;
+      overflow: hidden;
+    }
+
+    .lista {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(max(160px, 22vw), 1fr));
+      gap: clamp(8px, 1vw, 20px);
+    }
+
+    .lista .tarjeta { flex: initial; }
+
+    .encabezado {
+      display: flex;
+      align-items: center;
+      gap: clamp(8px, 1vw, 24px);
+    }
+
+    .encabezado h2 { margin: 0; }
+
+    .foco { outline: none; border-radius: var(--md-sys-shape-corner-medium); }
+
+    .foco:focus {
+      outline: 0.14rem solid var(--md-sys-color-primary);
+      outline-offset: 2px;
+      background: var(--md-sys-color-surface-container-high);
+    }
+
+    /* Botón de texto/icono M3: forma full, estado de foco visible a distancia. */
+    .lupa,
+    .buscar,
+    .volver,
+    .actualizar,
+    .reintentar {
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 0.55rem 1.1rem;
+      border-radius: var(--md-sys-shape-corner-full);
+      border: 1px solid var(--md-sys-color-outline);
+      background: transparent;
+      color: var(--md-sys-color-on-surface);
+      touch-action: manipulation;
+    }
+
+    .lupa { padding: 0.45rem 1rem; }
+
+    .actualizar { align-self: center; }
+
+    .foco:focus { background: var(--md-sys-color-surface-container-high); }
+
+    #modal-busqueda {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1rem;
+      padding: 0 8%;
+      background: rgba(0, 0, 0, 0.88);
+    }
+
+    #modal-busqueda[hidden] { display: none; }
+
+    #entrada-busqueda {
+      font: inherit;
+      font-size: 1.25rem;
+      padding: 0.7rem 1rem;
+      border-radius: var(--md-sys-shape-corner-full);
+      border: 2px solid var(--md-sys-color-primary);
+      background: var(--md-sys-color-surface-container);
+      color: var(--md-sys-color-on-surface);
+      outline: none;
+    }
+
+    #modal-busqueda p {
+      margin: 0;
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    .mensaje {
+      margin: 2rem 0;
+      font-size: 1.5rem;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    /* Fondo vivo: manchas de color que se desplazan lento (CSS puro, sin
+       blur ni canvas para no castigar al WebView de la TV). */
+    #fondo {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background: radial-gradient(120% 90% at 50% 0%, #1b1730 0%, #141218 55%, #0f0d13 100%);
+    }
+
+    #titulo, #grilla { position: relative; z-index: 1; }
+
+    .globo {
+      position: absolute;
+      display: block;
+      border-radius: 50%;
+      opacity: 0.55;
+      will-change: transform;
+    }
+
+    .g1 {
+      width: 75vmax; height: 75vmax; left: -22vmax; top: -28vmax;
+      background: radial-gradient(closest-side, #7c5cff 0%, rgba(124, 92, 255, 0.35) 45%, rgba(124, 92, 255, 0) 100%);
+      animation: flotar1 34s var(--md-sys-motion-easing-emphasized) infinite;
+    }
+
+    .g2 {
+      width: 60vmax; height: 60vmax; right: -18vmax; top: 20vmax;
+      background: radial-gradient(closest-side, #ff8fb8 0%, rgba(255, 143, 184, 0.3) 45%, rgba(255, 143, 184, 0) 100%);
+      animation: flotar2 42s var(--md-sys-motion-easing-emphasized) infinite;
+    }
+
+    .g3 {
+      width: 55vmax; height: 55vmax; left: 8vmax; bottom: -22vmax;
+      background: radial-gradient(closest-side, #6fe0c8 0%, rgba(111, 224, 200, 0.28) 45%, rgba(111, 224, 200, 0) 100%);
+      animation: flotar3 38s var(--md-sys-motion-easing-emphasized) infinite;
+    }
+
+    .g4 {
+      width: 48vmax; height: 48vmax; right: 4vmax; bottom: -18vmax;
+      background: radial-gradient(closest-side, #ffc48a 0%, rgba(255, 196, 138, 0.26) 45%, rgba(255, 196, 138, 0) 100%);
+      animation: flotar1 46s var(--md-sys-motion-easing-emphasized) infinite reverse;
+    }
+
+    @keyframes flotar1 {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(9vmax, 7vmax, 0) scale(1.18); }
+    }
+
+    @keyframes flotar2 {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1.05); }
+      50% { transform: translate3d(-11vmax, -6vmax, 0) scale(0.92); }
+    }
+
+    @keyframes flotar3 {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(7vmax, -9vmax, 0) scale(1.12); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .globo { animation: none; }
+    }
+
+    /* Reproductor */
+    #player {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      background: #000;
+    }
+
+    #player[hidden] { display: none; }
+
+    #player iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      pointer-events: none;
+    }
+
+    /* Captura el toque sobre el video: con controls=0 el iframe no hace nada. */
+    #capa-toque {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      touch-action: manipulation;
+    }
+
+    /* Barra anclada al borde inferior del video: cubre el chip "Más videos"
+       y el watermark del embed, que son cross-origin y no se pueden quitar. */
+    /* Barra de progreso flotante: no ocupa alto del video. */
+    #barra {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 2;
+      height: 28px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.35));
+    }
+
+    /* Zona táctil de toda la barra: tocar o arrastrar salta a esa posición. */
+    #progreso {
+      position: absolute;
+      inset: 0;
+      touch-action: none;
+    }
+
+    #progreso::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--md-sys-color-outline-variant);
+    }
+
+    #progreso-relleno {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 4px;
+      width: 0;
+      background: var(--md-sys-color-primary);
+    }
+
+    /* Destello del doble tap: -10 s a la izquierda, +10 s a la derecha. */
+    #destello {
+      position: absolute;
+      top: 50%;
+      z-index: 3;
+      transform: translate(-50%, -50%);
+      width: 5.5rem;
+      height: 5.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.55);
+      font-size: 1.15rem;
+      font-weight: 500;
+      color: #fff;
+    }
+
+    #destello[hidden] { display: none; }
+
+    /* Celular en vertical: los carruseles de TV pasan a grilla de dos
+       columnas para llenar el ancho y dar blancos táctiles cómodos. */
+    @media (max-width: 700px) {
+      .carrusel {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        overflow: visible;
+      }
+
+      .tarjeta, .tarjeta-fuente {
+        flex: initial;
+        width: auto;
+        min-width: 0;
+      }
+
+      .tarjeta .marco { border-radius: var(--md-sys-shape-corner-small); }
+    }
+  </style>
+</head>
+<body>
+  <div id="fondo" aria-hidden="true">
+    <i class="globo g1"></i>
+    <i class="globo g2"></i>
+    <i class="globo g3"></i>
+    <i class="globo g4"></i>
+  </div>
+  <header id="titulo">
+    <span>Maia TV</span>
+    <button id="lupa" class="foco lupa">🔍 Buscar</button>
+  </header>
+  <main id="grilla"></main>
+  <div id="player" hidden>
+    <div id="player-marco"></div>
+    <div id="capa-toque"></div>
+    <div id="destello" hidden></div>
+    <div id="barra">
+      <div id="progreso"><div id="progreso-relleno"></div></div>
+    </div>
+  </div>
+  <div id="modal-busqueda" hidden>
+    <input id="entrada-busqueda" type="text" placeholder="Buscar en lo agregado" autocomplete="off">
+    <p>Enter para buscar · BACK para cancelar</p>
+  </div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
